@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Алгоритмын AI чатбот V3</title>
+<style>
+:root{--bg:#f3f5fb;--panel:#fff;--ink:#172033;--muted:#68758d;--line:#e0e5ef;--accent:#4057dc;--soft:#edf0ff;--good:#16845b;--bad:#c13b50;--shadow:0 12px 36px #1b2b5012}
+[data-theme=dark]{--bg:#101522;--panel:#1a2334;--ink:#edf1fa;--muted:#a4aec2;--line:#303b50;--accent:#91a0ff;--soft:#283251;--good:#54d6a2;--bad:#ff8294;--shadow:0 12px 36px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;height:100vh;overflow:hidden}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{height:100vh;display:grid;grid-template-columns:270px 1fr;max-width:1500px;margin:auto;padding:14px;gap:14px}
+.sidebar,.main{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);min-height:0}.sidebar{padding:18px;display:flex;flex-direction:column;gap:14px}.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#5368f0,#8b5cf6);display:grid;place-items:center;color:white;font-size:22px}.brand h1{font-size:17px;margin:0}.brand small{color:var(--muted)}.primary,.btn{border:0;border-radius:11px;padding:10px 13px;background:var(--accent);color:white;font-weight:650}.btn.secondary{background:var(--soft);color:var(--ink)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.side-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:8px 0 0}.nav{display:grid;gap:6px}.nav button{background:transparent;border:0;text-align:left;color:var(--muted);padding:10px 12px;border-radius:10px}.nav button.active,.nav button:hover{background:var(--soft);color:var(--ink)}.history{overflow:auto;display:grid;gap:5px;max-height:220px}.hist-row{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center}.hist-btn{background:transparent;border:0;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px;border-radius:8px;width:100%}.hist-row.active .hist-btn,.hist-btn:hover{background:var(--soft);color:var(--ink)}.hist-del{background:transparent;border:0;color:var(--muted);padding:6px 8px;border-radius:8px;font-size:12px}.hist-del:hover{background:var(--soft);color:var(--bad)}.side-bottom{margin-top:auto;display:grid;gap:8px}.main{display:flex;flex-direction:column;overflow:hidden}.top{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.top h2{font-size:17px;margin:0}.top p{margin:2px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px}.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px}.view{display:none;min-height:0;overflow:auto;padding:22px}.view.active{display:block}.chat-view{padding:0;display:none;flex-direction:column;min-height:0;flex:1}.chat-view.active{display:flex}.messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:15px}.msg{max-width:min(780px,88%);padding:13px 16px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.bot{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}.msg.user{background:var(--accent);color:white;align-self:flex-end;border-bottom-right-radius:5px}.msg .why{display:block;border-top:1px dashed var(--line);margin-top:9px;padding-top:7px;color:var(--muted);font-size:11px}.msg .feedback{display:flex;gap:6px;margin-top:8px}.feedback button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:3px 8px}.welcome{margin:auto;text-align:center;max-width:650px;padding:24px}.welcome .big{font-size:42px}.welcome h2{font-size:25px;margin:8px 0}.welcome p{color:var(--muted)}.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:13px}.composer{border-top:1px solid var(--line);padding:14px 18px 16px}.compose-row{display:flex;gap:8px;align-items:flex-end}.compose-row textarea{resize:none;max-height:130px;min-height:46px;flex:1;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:12px;color:var(--ink);outline:none}.compose-row textarea:focus{border-color:var(--accent)}.hint{font-size:11px;color:var(--muted);margin:7px 4px 0}.typing{color:var(--muted);font-size:13px}.typing:after{content:"";animation:dots 1s infinite}@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{border:1px solid var(--line);border-radius:15px;padding:16px;background:var(--panel)}.panel h3{margin:0 0 10px;font-size:16px}.panel p{color:var(--muted);margin:5px 0}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field textarea,.field select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.result{margin-top:12px;padding:12px;background:var(--soft);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.stat{font-size:28px;font-weight:800}.muted{color:var(--muted)}.quiz-option{display:block;width:100%;text-align:left;padding:10px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.quiz-option.correct{border-color:var(--good);background:#16845b18}.quiz-option.wrong{border-color:var(--bad);background:#c13b5018}.footer-note{font-size:11px;color:var(--muted);margin-top:12px}
+@media(max-width:800px){body{height:100dvh}.app{grid-template-columns:1fr;padding:7px;gap:7px}.sidebar{display:none}.main{border-radius:14px}.top{padding:12px 14px}.view{padding:14px}.messages{padding:14px}.grid{grid-template-columns:1fr}.msg{max-width:94%}.top p{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">⌘</div><div><h1>Алгоритмын AI</h1><small>Сургалтын чатбот · V3</small></div></div>
+ <button class="primary" id="newChat">＋ Шинэ чат</button>
+ <div class="side-label">Үндсэн цэс</div>
+ <nav class="nav">
+  <button class="active" data-view="chat">💬 Чатбот</button>
+  <button data-view="algorithms">🧠 Алгоритмын лаборатори</button>
+  <button data-view="quiz">📝 Мэдлэг шалгах тест</button>
+  <button data-view="stats">📊 Статистик</button>
+  <button data-view="settings">⚙️ Тохиргоо</button>
+ </nav>
+ <div class="side-label">Сүүлийн чатууд</div><div class="history" id="history"></div>
+ <div class="side-bottom"><button class="btn secondary" id="themeBtn">🌙 Горим солих</button><small class="muted">Чатууд энэ төхөөрөмжид хадгалагдана.</small></div>
+</aside>
+<main class="main">
+ <header class="top"><div><h2 id="viewTitle">Алгоритмын чатбот</h2><p id="viewSub">Кирилл болон латин бичлэгийг танина · Алгоритмын тайлбартай</p></div><div class="top-actions"><button class="iconbtn" id="exportBtn" title="Чат татах">⇩</button><button class="iconbtn" id="clearBtn" title="Чат цэвэрлэх">⌫</button></div></header>
+ <section class="chat-view active" id="chatView">
+  <div class="messages" id="messages">
+   <div class="welcome" id="welcome"><div class="big">🤖</div><h2>Сайн байна уу!</h2><p>Би алгоритм, программчлал, тооцоолол болон хичээлийн хуваарийн талаар тусална.</p><div class="chips"><button class="chip">Алгоритм гэж юу вэ?</button><button class="chip">Бинар хайлт гэж юу вэ?</button><button class="chip">Өнөөдрийн хичээлийн хуваарь</button><button class="chip">Онигоо ярь</button><button class="chip">Fibonacci 10</button></div></div>
+  </div>
+  <div class="composer"><div class="compose-row"><button class="iconbtn" id="micBtn" title="Дуугаар асуух">🎙</button><textarea id="input" rows="1" placeholder="Асуултаа бичнэ үү... (Enter = илгээх)"></textarea><button class="iconbtn" id="speakBtn" title="Сүүлийн хариултыг унших">🔊</button><button class="primary" id="sendBtn">Илгээх ➤</button></div><div class="hint">Enter дарж илгээнэ · Shift + Enter шинэ мөр · Хариултын тайлбарыг дэлгэж харна</div></div>
+ </section>
+ <section class="view" id="algorithmsView">
+  <div class="grid">
+   <div class="panel"><h3>🔢 Тооны машин</h3><p>Энгийн математик илэрхийлэл бодно.</p><div class="field"><label>Илэрхийлэл</label><input id="calcInput" placeholder="(12 + 8) * 3 / 2"></div><button class="btn" id="calcBtn">Бодох</button><div class="result" id="calcResult">Хариу энд гарна.</div></div>
+   <div class="panel"><h3>🔍 Хайлт ба эрэмбэлэлт</h3><p>Тоонуудыг таслалаар тусгаарлан бичнэ.</p><div class="field"><label>Тоонууд</label><input id="sortInput" value="8, 3, 5, 1, 9, 2"></div><div class="field"><label>Хайх тоо (сонголтоор)</label><input id="searchInput" placeholder="5"></div><div class="row"><button class="btn" id="sortBtn">Bubble sort</button><button class="btn secondary" id="searchBtn">Binary search</button></div><div class="result" id="sortResult">Үр дүн энд гарна.</div></div>
+   <div class="panel"><h3>♾ Fibonacci</h3><p>Эхний n ширхэг Fibonacci тоог гаргана.</p><div class="field"><label>n (1–50)</label><input id="fibInput" type="number" min="1" max="50" value="10"></div><button class="btn" id="fibBtn">Гаргах</button><div class="result" id="fibResult">Үр дүн энд гарна.</div></div>
+   <div class="panel"><h3>❗ Factorial</h3><p>n! = 1 × 2 × ... × n</p><div class="field"><label>n (0–170)</label><input id="factInput" type="number" min="0" max="170" value="5"></div><button class="btn" id="factBtn">Бодох</button><div class="result" id="factResult">Үр дүн энд гарна.</div></div>
+   <div class="panel"><h3>🧭 Dijkstra shortest path</h3><p>Жишээ граф дээр A цэгээс бусад цэг хүртэлх хамгийн богино зайг олно.</p><button class="btn" id="dijkstraBtn">Жишээг ажиллуулах</button><div class="result" id="dijkstraResult">A, B, C, D, E цэгүүдийн граф.</div></div>
+   <div class="panel"><h3>📚 Stack ба Queue</h3><p>Өгөгдлийн бүтцийн үйлдлийг туршаарай.</p><div class="field"><label>Утга</label><input id="dsInput" placeholder="жишээ: 25"></div><div class="row"><button class="btn" id="pushBtn">Stack push</button><button class="btn secondary" id="popBtn">Stack pop</button><button class="btn" id="enqueueBtn">Queue enqueue</button><button class="btn secondary" id="dequeueBtn">Queue dequeue</button></div><div class="result" id="dsResult">Stack: [] · Queue: []</div></div>
+  </div>
+ </section>
+ <section class="view" id="quizView"><div class="panel"><h3>📝 Алгоритмын мэдлэг шалгах тест</h3><p id="quizProgress">10 асуулт · Нэг зөв хариулт</p><div id="quizArea"></div><div class="row"><button class="btn" id="nextQuiz">Дараагийн асуулт</button><button class="btn secondary" id="restartQuiz">Дахин эхлэх</button></div><div class="result" id="quizResult">Амжилт хүсье!</div></div></section>
+ <section class="view" id="statsView"><div class="grid"><div class="panel"><p>Нийт асуулт</p><div class="stat" id="statQuestions">0</div></div><div class="panel"><p>Ботын хариулт</p><div class="stat" id="statAnswers">0</div></div><div class="panel"><p>Ойлгоогүй асуулт</p><div class="stat" id="statUnknown">0</div></div><div class="panel"><p>Тестийн хамгийн өндөр оноо</p><div class="stat" id="statQuiz">0/10</div></div></div><div class="panel" style="margin-top:14px"><h3>Сүүлийн үйл ажиллагаа</h3><div id="activity" class="muted">Одоогоор мэдээлэл алга.</div></div></section>
+ <section class="view" id="settingsView"><div class="panel"><h3>⚙️ Чатботын тохиргоо</h3><p>Энэ хувилбар дотоод мэдлэгийн сангаар интернетгүй ажиллана. Жинхэнэ үүсгэгч AI холбохын тулд өөрийн серверийн API endpoint оруулна.</p><div class="field"><label>AI API endpoint (өөрийн backend URL)</label><input id="apiEndpoint" placeholder="https://your-server.example/api/chat"></div><div class="field"><label>AI холболтын тайлбар</label><input id="apiModel" placeholder="Жишээ: Өөрийн AI сервер"></div><div class="row"><button class="btn" id="saveSettings">Хадгалах</button><button class="btn secondary" id="testApi">Холболт шалгах</button></div><div class="result" id="apiStatus">API тохируулаагүй үед локал чатбот ажиллана.</div><p class="footer-note">Аюулгүй байдал: API түлхүүрийг HTML файлд шууд бичиж болохгүй. Түлхүүрийг сервер талд хадгалж, endpoint-оор дамжуулан холбох хэрэгтэй. Браузерын дан HTML нь өөрөө ChatGPT шиг загвар ажиллуулахгүй.</p></div></section>
+</main>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+// Олон чат хадгалах бүтэц (хуучин bot_messages байвал автоматаар шилжүүлнэ)
+function initChats(){
+ let savedChats=store.get("bot_chats",null);
+ let activeId=store.get("bot_active_chat",null);
+ if(!Array.isArray(savedChats)||!savedChats.length){
+  let legacy=store.get("bot_messages",[]);
+  let id="chat_"+Date.now();
+  let title=legacy.find(m=>m.role==="user")?.text?.slice(0,32)||"Шинэ чат";
+  savedChats=[{id,title,updatedAt:Date.now(),messages:legacy}];
+  activeId=id;
+ }
+ if(!savedChats.some(c=>c.id===activeId))activeId=savedChats[0].id;
+ return {chats:savedChats,activeId};
+}
+
+let {chats,activeId}=initChats();
+let stats=store.get("bot_stats",{questions:0,answers:0,unknown:0,bestQuiz:0}),activity=store.get("bot_activity",[]),lastAnswer="",stack=[],queue=[],quizIndex=0,quizScore=0,quizAnswered=false;
+
+function getCurrentChat(){return chats.find(c=>c.id===activeId)||chats[0]}
+function getMessages(){return getCurrentChat().messages}
+
+const WELCOME_HTML=`<div class="welcome" id="welcome"><div class="big">🤖</div><h2>Сайн байна уу!</h2><p>Би алгоритм, программчлал, тооцоолол болон хичээлийн хуваарийн талаар тусална.</p><div class="chips"><button class="chip">Алгоритм гэж юу вэ?</button><button class="chip">Бинар хайлт гэж юу вэ?</button><button class="chip">Өнөөдрийн хичээлийн хуваарь</button><button class="chip">Онигоо ярь</button><button class="chip">Fibonacci 10</button></div></div>`;
+
+const CYR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"ye","ё":"yo","ж":"j","з":"z","и":"i","й":"i","к":"k","л":"l","м":"m","н":"n","о":"o","ө":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ү":"u","ф":"f","х":"h","ц":"ts","ч":"ch","ш":"sh","щ":"sh","ъ":"","ы":"i","ь":"i","э":"e","ю":"yu","я":"ya"};
+function key(s){return [...s.toLowerCase()].map(c=>CYR[c]??c).join("").replace(/kh/g,"h").replace(/zh/g,"j").replace(/w/g,"v").replace(/q/g,"k").replace(/x/g,"h").replace(/[öü]/g,"u").replace(/c(?!h)/g,"k").replace(/ye/g,"e").replace(/y(?![aeiou])/g,"i").replace(/o/g,"u").replace(/(.)\1+/g,"$1")}
+const STOP=new Set(["вэ","бэ","гэж","минь"].map(key));
+function tokenize(s){return (s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).map(key).filter(x=>!STOP.has(x))}
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function sim(a,b){if(!a.length||!b.length)return 0;let used=new Set(),m=0;for(const x of a)for(let j=0;j<b.length;j++)if(!used.has(j)&&(x===b[j]||(Math.min(x.length,b[j].length)>=4&&lev(x,b[j])<=1))){used.add(j);m++;break}return m/(a.length+b.length-m)}
+
+const DAYS=["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"];
+const SCHEDULE=[[3, 1, "Уурхайн машины төслийн автоматжуулалт", "Лк (сондгой)", "II-215 (сондгой)"], [2, 2, "Дүрслэх геометр", "Пр", "II-209"], [3, 3, "Уурхайн машины төслийн автоматжуулалт", "Лаб", "II-215"], [3, 4, "Уурхайн машины төслийн автоматжуулалт", "Лаб", "II-215"], [3, 5, "Дүрслэх геометр", "Лк", "II-4"], [5, 5, "Алгоритм ба программчлал", "Лаб", "II-20"], [2, 6, "Чулуулгийн физик бутлалт", "Лк", "II-4"], [3, 6, "Инженерчлэлийн эдийн засаг", "Лк", "ТВ заал-ТВ3"], [4, 6, "Дулаан техник, термодинамик", "Лк", "II-4"], [5, 6, "Алгоритм ба программчлал", "Лк", "ТВ заал-ТВ3"], [2, 7, "Чулуулгийн физик бутлалт", "Сем (тэгш)", "II-27 (тэгш)"], [3, 7, "Инженерчлэлийн эдийн засаг", "Сем", "II-202"]];
+
+const KB=[
+ [["сайн уу","сайн байна уу","мэнд","sain uu","sain baina uu"],"Сайн байна уу! Би танд яаж туслах вэ?"],
+ [["чиний нэр хэн бэ","чи хэн бэ","чи юу вэ","нэр чинь юу вэ"],"Би алгоритмын хичээлийн бие даалтад зориулсан сургалтын чатбот."],
+ [["чи юу хийж чадах вэ","тусламж","help","ямар асуулт асууж болох вэ"],"Надаас алгоритм, бинар хайлт, рекурс, Big-O, эрэмбэлэлт, өгөгдлийн бүтэц, цаг, огноо, хичээлийн хуваарь, онигоо болон математик асууж болно. Мөн лабораторийн хэсэгт алгоритмуудыг туршаарай."],
+ [["алгоритм гэж юу вэ","алгоритмын тодорхойлолт","algoritm gej yuu ve","algorithm gej yuu ve"],"Алгоритм гэдэг нь тодорхой бодлогыг шийдвэрлэх, эсвэл тооцоолол хийхэд чиглэсэн, төгсгөлөг тооны, хоёрдмол утгагүй тодорхой алхмуудын (зааврын) дараалал юм.\n\nАлгоритмын 5 үндсэн шинж чанар:\n1. Тодорхой байх (Definiteness) — алхам бүр ойлгомжтой, хоёрдмол утгагүй байна.\n2. Төгсгөлөг байх (Finiteness) — хязгаарлагдмал алхмын дараа заавал дуусна.\n3. Оролттой байх (Input) — 0 эсвэл түүнээс олон анхны өгөгдөл авна.\n4. Гаралттай байх (Output) — дор хаяж нэг үр дүн гаргана.\n5. Үр дүнтэй байх (Effectiveness) — алхам бүр гүйцэтгэх боломжтой энгийн үйлдэл байна.\n\nЖишээ: Хоёр тоо нэмэх алгоритм: 1) A, B тоог оруулах → 2) C = A + B үйлдэл хийх → 3) C-г хэвлэх."],
+ [["цагийн нарийн төвөгтэй байдал гэж юу вэ","time complexity гэж юу вэ","o(n) гэж юу вэ","big o гэж юу вэ"],"Time complexity (хугацааны нийлмэл байдал) нь оролтын хэмжээ n өсөхөд алгоритмын гүйцэтгэх үйлдлийн тоо хэрхэн өсөхийг Big-O тэмдэглэгээгээр илэрхийлнэ:\n• O(1) — Тогтмол хугацаа (массивын индексээр хандах)\n• O(log n) — Логарифм хугацаа (Binary search)\n• O(n) — Шугаман хугацаа (Linear search)\n• O(n log n) — Шугаман-логарифм (Merge sort, Quick sort)\n• O(n²) — Квадрат хугацаа (Bubble sort)"],
+ [["бинар хайлт гэж юу вэ","binary search гэж юу вэ","хоёртын хайлт гэж юу вэ"],"Binary search (хоёртын хайлт) нь эрэмбэлэгдсэн массивын яг голын элементийг хайж буй утгатай жишиж, хайлтын хүрээг алхам бүрд хоёр дахин багасгадаг хурдан хайлтын алгоритм юм.\n• Хугацааны нийлмэл байдал: O(log n)\n• Шаардлага: Өгөгдөл заавал өсөх эсвэл буурах дарааллаар эрэмбэлэгдсэн байх ёстой."],
+ [["эрэмбэлэх алгоритм юу байдаг вэ","sort алгоритмууд","эрэмбэлэлт гэж юу вэ"],"Түгээмэл эрэмбэлэх алгоритмууд:\n• Bubble sort — хөрш хоёр элементийг харьцуулж байрыг нь солино — O(n²)\n• Selection sort — хамгийн багыг нь олж эхэнд тавина — O(n²)\n• Insertion sort — элемент бүрийг зохих байранд нь оруулж эрэмбэлнэ — O(n²)\n• Merge sort — хуваагаад нэгтгэх арга — O(n log n)\n• Quick sort — тулгуур (pivot) элемент сонгож хуваана — O(n log n)"],
+ [["рекурс гэж юу вэ","recursion гэж юу вэ"],"Рекурс (Recursion) гэдэг нь функц тодорхойлолт дотроо өөрийгөө дахин дуудаж ажиллах программчлалын арга юм.\nЗаавал зогсох нөхцөл (Base case) байх ёстой, эс тэгвээс хязгааргүй давтагдаж Stack Overflow алдаа гарна. Жишээ: n! = n × (n-1)!"],
+ [["өгөгдлийн бүтэц гэж юу вэ","stack гэж юу вэ","queue гэж юу вэ"],"Өгөгдлийн бүтэц нь өгөгдлийг санах ойд үр ашигтай хадгалах, боловсруулах зохион байгуулалт юм:\n• Stack (Стек) — LIFO (Last-In, First-Out): Сүүлд орсон нь түрүүлж гарна (таваг давхарлахтай адил).\n• Queue (Дараалал) — FIFO (First-In, First-Out): Түрүүлж орсон нь түрүүлж гарна (кассын дараалалтай адил)."],
+ [["чамайг хэн бүтээсэн бэ","чамайг хэн хийсэн бэ"],"Намайг алгоритмын хичээлийн бие даалтад зориулан HTML, CSS, JavaScript ашиглан бүтээсэн."],
+ [["онигоо ярь","хошин шог ярь","joke"],()=>["Рекурсийг ойлгохын тулд эхлээд рекурсийг ойлгох хэрэгтэй.","Программистын эхнэр: «Дэлгүүрээс талх ав, хэрэв өндөг байвал арвыг ав» гэжээ. Программист арван талх авчирчээ!"][Math.floor(Math.random()*2)]],
+ [["баярлалаа","thanks","thank you"],"Зүгээр ээ! Өөр асуулт байвал асуугаарай."],
+ [["баяртай","дараа уулзъя"],"Баяртай! Амжилт хүсье."]
+];
+
+function getSchedule(q){
+ let lower=q.toLowerCase();
+ let t=tokenize(q);
+ let day=null;
+ DAYS.forEach((d,i)=>{if(t.some(x=>x.startsWith(key(d))))day=i});
+ if(t.some(x=>x.startsWith(key("өнөөдөр"))))day=new Date().getDay();
+ if(t.some(x=>x.startsWith(key("маргааш"))))day=(new Date().getDay()+1)%7;
+
+ let nums=(q.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=7);
+ let period=nums.find(n=>t.some(x=>["tsag","tsagt","hicheel","huvaari","par"].some(k=>x.includes(k))))??null;
+
+ let subs=[
+  ["алгоритм","Алгоритм ба программчлал"],
+  ["геометр","Дүрслэх геометр"],
+  ["уурхай","Уурхайн машины төслийн автоматжуулалт"],
+  ["чулуул","Чулуулгийн физик бутлалт"],
+  ["эдийн","Инженерчлэлийн эдийн засаг"],
+  ["дулаан","Дулаан техник, термодинамик"]
+ ].filter(([k])=>lower.includes(k)).map(x=>x[1]);
+
+ let isConceptQuestion=/(гэж юу|тодорхойлолт|тайлбарла|ялгаа|хэрхэн ажилладаг|gej yu|gej yuu)/i.test(lower);
+ let hasScheduleIntent=/(хуваарь|хичээл|өрөө|анги|лекц|семинар|лаборатори|практик|хэддүгээр цаг|хэдэн цагт|huvaari|hicheel)/i.test(lower);
+ if(isConceptQuestion && !hasScheduleIntent && day===null && period===null) return null;
+ if(!hasScheduleIntent && day===null && period===null) return null;
+
+ let targetDate=new Date();
+ if(t.some(x=>x.startsWith(key("маргааш"))))targetDate.setDate(targetDate.getDate()+1);
+ let oneJan=new Date(targetDate.getFullYear(),0,1);
+ let weekNo=Math.ceil((((targetDate-oneJan)/86400000)+oneJan.getDay()+1)/7);
+ let parityLabel=(weekNo%2===0)?"тэгш долоо хоног":"сондгой долоо хоног";
+ let slots=SCHEDULE.filter(s=>(day===null||s[0]===day)&&(period===null||s[1]===period)&&(!subs.length||subs.includes(s[2])));
+ if(!slots.length)return "Таны оруулсан нөхцөлд тохирох хичээл олдсонгүй. Өдөр эсвэл хичээлийн нэрээ шалгана уу.";
+ let header=(day!==null&&(t.some(x=>x.startsWith(key("өнөөдөр"))||x.startsWith(key("маргааш")))))
+  ? `(${weekNo}-р долоо хоног — ${parityLabel})\n`
+  : "";
+ return header+slots.map(s=>`${DAYS[s[0]]}, ${s[1]}-р цаг: ${s[2]} (${s[3]}), ${s[4]}`).join("\n");
+}
+
+function localAnswer(q){
+ let schedule=getSchedule(q);
+ if(schedule)return {text:schedule,why:"Хичээлийн хуваарийн өгөгдлөөс өдөр, цаг, хичээлээр шүүв."};
+
+ let m=q.match(/(?:fibonacci|фибоначчи)\s*(\d+)/i);
+ if(m){try{return {text:fibonacci(+m[1]).join(", "),why:"Fibonacci дарааллын давталт."}}catch(e){return {text:e.message,why:"Оролтын хязгаар шалгав."}}}
+
+ m=q.match(/(?:factorial|факториал)\s*(\d+)/i);
+ if(m){try{return {text:String(factorial(+m[1])),why:"Factorial-ийн үржвэрийн алгоритм."}}catch(e){return {text:e.message,why:"Оролтын хязгаар шалгав."}}}
+
+ if(/цаг хэд|хэдэн цаг/i.test(q))return {text:"Одоо "+new Date().toLocaleTimeString("mn-MN",{hour:"2-digit",minute:"2-digit"})+" цаг болж байна.",why:"Төхөөрөмжийн системийн цаг."};
+ if(/огноо|өнөөдөр хэд/i.test(q))return {text:"Өнөөдөр "+new Date().toLocaleDateString("mn-MN",{year:"numeric",month:"long",day:"numeric"})+".",why:"Төхөөрөмжийн системийн огноо."};
+ if(/^(hi|hello|hey)\b/i.test(q))return {text:"Hello! Сайн байна уу? Алгоритмын талаар асуугаарай.",why:"Мэндчилгээний дүрэм."};
+
+ let t=tokenize(q);
+ let best={score:0,answer:null,question:""};
+ for(const [qs,a] of KB)for(const s of qs){
+  let score=sim(t,tokenize(s));
+  if(score>best.score)best={score,answer:a,question:s};
+ }
+ if(best.answer&&best.score>=.34)return {text:typeof best.answer==="function"?best.answer():best.answer,why:`Төстэй асуулт: «${best.question}» · оноо ${best.score.toFixed(2)} · Fuzzy Jaccard + Levenshtein`};
+
+ return {text:"Уучлаарай, энэ асуултад локал мэдлэгийн сангаас тохирох хариулт олдсонгүй.\nТа өөрөөр асууж болно. Жишээ нь: “Алгоритм гэж юу вэ?”, “Бинар хайлт гэж юу вэ?”, “O(n) гэж юу вэ?”, “Fibonacci 10”.\nИнтернетэд холбогдсон үүсгэгч AI ашиглахын тулд Тохиргоо хэсэгт өөрийн AI серверийн endpoint холбоно уу.",why:`Тохирох дүрэм олдсонгүй. Хамгийн өндөр төстэй байдлын оноо: ${best.score.toFixed(2)}.`,unknown:true};
+}
+
+function fibonacci(n){if(!Number.isInteger(n)||n<1||n>50)throw Error("n нь 1–50 хооронд бүхэл тоо байна.");let a=0,b=1,r=[];for(let i=0;i<n;i++){r.push(a);[a,b]=[b,a+b]}return r}
+function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error("n нь 0–170 хооронд бүхэл тоо байна.");let x=1;for(let i=2;i<=n;i++)x*=i;return x}
+
+function addMessage(role,text,why="",feedback=false){
+ let el=document.createElement("div");el.className="msg "+role;
+ let body=document.createElement("div");body.textContent=text;el.append(body);
+ if(why){let w=document.createElement("span");w.className="why";w.textContent="Яагаад ийм хариулт өгсөн бэ? "+why;el.append(w)}
+ if(feedback){let f=document.createElement("div");f.className="feedback";["👍","👎"].forEach(v=>{let b=document.createElement("button");b.textContent=v;b.onclick=()=>{b.textContent=v+" Баярлалаа";b.disabled=true};f.append(b)});el.append(f)}
+ $("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;
+}
+
+function save(){
+ store.set("bot_chats",chats);
+ store.set("bot_active_chat",activeId);
+ store.set("bot_messages",getMessages());
+ store.set("bot_stats",stats);
+ store.set("bot_activity",activity);
+ renderHistory();
+ renderStats();
+}
+
+function render(){
+ let msgs=getMessages();
+ $("messages").innerHTML="";
+ if(!msgs.length){$("messages").innerHTML=WELCOME_HTML;wireChips()}
+ else msgs.forEach(m=>addMessage(m.role,m.text,m.why,m.role==="bot"));
+ let lastBot=[...msgs].reverse().find(m=>m.role==="bot");
+ lastAnswer=lastBot?lastBot.text:"";
+ $("messages").scrollTop=$("messages").scrollHeight;
+}
+
+function wireChips(){document.querySelectorAll("#messages .chip").forEach(b=>b.onclick=()=>send(b.textContent))}
+
+function renderHistory(){
+ let h=$("history");h.innerHTML="";
+ let sorted=[...chats].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,15);
+ sorted.forEach(c=>{
+  let row=document.createElement("div");
+  row.className="hist-row"+(c.id===activeId?" active":"");
+  let b=document.createElement("button");
+  b.className="hist-btn";
+  b.title=c.title||"Шинэ чат";
+  b.textContent="• "+(c.title||"Шинэ чат");
+  b.onclick=()=>{
+   activeId=c.id;
+   store.set("bot_active_chat",activeId);
+   switchToChatView();
+   render();
+   renderHistory();
+  };
+  let del=document.createElement("button");
+  del.className="hist-del";
+  del.title="Энэ чатыг устгах";
+  del.textContent="✕";
+  del.onclick=(ev)=>{
+   ev.stopPropagation();
+   chats=chats.filter(x=>x.id!==c.id);
+   if(!chats.length){
+    let nid="chat_"+Date.now();
+    chats=[{id:nid,title:"Шинэ чат",updatedAt:Date.now(),messages:[]}];
+    activeId=nid;
+   }else if(activeId===c.id){
+    activeId=chats[0].id;
+   }
+   save();
+   render();
+  };
+  row.append(b,del);
+  h.append(row);
+ });
+}
+
+function renderStats(){$("statQuestions").textContent=stats.questions;$("statAnswers").textContent=stats.answers;$("statUnknown").textContent=stats.unknown;$("statQuiz").textContent=(stats.bestQuiz||0)+"/10";$("activity").textContent=activity.slice(-8).reverse().join("\n")||"Одоогоор мэдээлэл алга."}
+
+function switchToChatView(){
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view==="chat"));
+ document.querySelectorAll(".view,.chat-view").forEach(x=>x.classList.remove("active"));
+ $("chatView").classList.add("active");
+ $("viewTitle").textContent="Алгоритмын чатбот";
+ $("viewSub").textContent="Кирилл болон латин бичлэгийг танина · Алгоритмын тайлбартай";
+}
+
+async function send(q){
+ q=q.trim();if(!q)return;
+ let chat=getCurrentChat();
+ if(!chat.messages.length || chat.title==="Шинэ чат"){
+  chat.title=q.slice(0,32);
+ }
+ chat.updatedAt=Date.now();
+ $("welcome")?.remove();
+ chat.messages.push({role:"user",text:q});addMessage("user",q);
+ $("input").value="";stats.questions++;activity.push(new Date().toLocaleString("mn-MN")+" — "+q);
+ let typing=document.createElement("div");typing.className="typing";typing.textContent="Бот бодож байна";$("messages").append(typing);
+ let answer;try{answer=await askAI(q)}catch(e){answer=localAnswer(q);answer.why+=" AI серверийн алдаа: "+e.message}
+ typing.remove();
+ chat.messages.push({role:"bot",text:answer.text,why:answer.why});addMessage("bot",answer.text,answer.why,true);
+ chat.updatedAt=Date.now();
+ lastAnswer=answer.text;stats.answers++;if(answer.unknown)stats.unknown++;save();
+}
+
+async function askAI(q){
+ let endpoint=store.get("bot_endpoint","");
+ if(!endpoint)return localAnswer(q);
+ let resp=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,messages:getMessages().slice(-12),language:"mn"})});
+ if(!resp.ok)throw Error("HTTP "+resp.status);
+ let data=await resp.json();
+ let text=data.reply||data.answer||data.message;
+ if(!text)throw Error("Сервер reply/answer/message талбар буцаасангүй.");
+ return {text:String(text),why:"Тохируулсан AI серверээс ирсэн хариулт."}
+}
+
+$("sendBtn").onclick=()=>send($("input").value);
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(e.target.value)}});
+
+// Шинэ чат үүсгэхдээ өмнөх чатуудыг устгалгүй жагсаалтад хадгална
+$("newChat").onclick=()=>{
+ let current=getCurrentChat();
+ if(current && !current.messages.length){
+  activeId=current.id;
+ }else{
+  let nid="chat_"+Date.now();
+  chats.unshift({id:nid,title:"Шинэ чат",updatedAt:Date.now(),messages:[]});
+  activeId=nid;
+ }
+ switchToChatView();
+ save();
+ render();
+};
+
+// Одоогийн нээлттэй чатын зурвасуудыг цэвэрлэх
+$("clearBtn").onclick=()=>{
+ if(confirm("Одоогийн чатын зурвасуудыг цэвэрлэх үү?")){
+  let chat=getCurrentChat();
+  chat.messages=[];
+  chat.title="Шинэ чат";
+  chat.updatedAt=Date.now();
+  save();
+  render();
+ }
+};
+
+$("exportBtn").onclick=()=>{
+ let msgs=getMessages();
+ let blob=new Blob([msgs.map(m=>(m.role==="user"?"Хэрэглэгч: ":"Бот: ")+m.text+(m.why?"\nТайлбар: "+m.why:"")).join("\n\n")],{type:"text/plain;charset=utf-8"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="algoritmiin-chat.txt";a.click();URL.revokeObjectURL(a.href);
+};
+
+function theme(){document.documentElement.dataset.theme=store.get("bot_theme","light");$("themeBtn").textContent=document.documentElement.dataset.theme==="dark"?"☀️ Цайвар горим":"🌙 Харанхуй горим"}$("themeBtn").onclick=()=>{store.set("bot_theme",document.documentElement.dataset.theme==="dark"?"light":"dark");theme()};theme();
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view,.chat-view").forEach(x=>x.classList.remove("active"));let id=b.dataset.view;if(id==="chat")$("chatView").classList.add("active");else $(id+"View").classList.add("active");$("viewTitle").textContent=b.textContent.replace(/^[^\s]+\s/,"");$("viewSub").textContent=id==="chat"?"Кирилл болон латин бичлэгийг танина · Алгоритмын тайлбартай":"Сургалтын нэмэлт хэрэгслүүд"});
+
+$("calcBtn").onclick=()=>{let s=$("calcInput").value;if(!/^[\d\s.+\-*/()%]+$/.test(s)){$("calcResult").textContent="Зөвхөн тоо болон + - * / % ( ) тэмдэг ашиглана уу.";return}try{let v=Function('"use strict";return ('+s+')')();$("calcResult").textContent=Number.isFinite(v)?"Хариу: "+v:(Number.isNaN(v)?"Тодорхойгүй утга (NaN)":"Хязгааргүй утга (Infinity)")}catch{$("calcResult").textContent="Илэрхийлэл буруу байна."}};
+function numbers(){let a=$("sortInput").value.split(",").map(x=>x.trim()).filter(x=>x!=="").map(Number);if(!a.length||a.some(x=>!Number.isFinite(x)))throw Error("Зөв тоонуудыг таслалаар тусгаарлан оруулна уу.");return a}
+$("sortBtn").onclick=()=>{try{let a=numbers(),count=0;for(let i=0;i<a.length;i++)for(let j=0;j<a.length-i-1;j++){count++;if(a[j]>a[j+1])[a[j],a[j+1]]=[a[j+1],a[j]]}$("sortResult").textContent="Эрэмбэлсэн: "+a.join(", ")+"\nХарьцуулалт: "+count+"\nBubble sort: O(n²)"}catch(e){$("sortResult").textContent=e.message}};
+$("searchBtn").onclick=()=>{try{let raw=$("searchInput").value.trim();if(!raw)throw Error("Хайх тоогоо оруулна уу.");let a=numbers().sort((x,y)=>x-y),target=Number(raw);if(!Number.isFinite(target))throw Error("Зөв тоо оруулна уу.");let l=0,r=a.length-1,steps=0,found=-1;while(l<=r){steps++;let mid=Math.floor((l+r)/2);if(a[mid]===target){found=mid;break}if(a[mid]<target)l=mid+1;else r=mid-1}$("sortResult").textContent=`Эрэмбэлсэн массив: ${a.join(", ")}\n${found>=0?target+" олдлоо. Индекс: "+found:target+" олдсонгүй."}\nАлхам: ${steps} · O(log n)`}catch(e){$("sortResult").textContent=e.message}};
+$("fibBtn").onclick=()=>{try{$("fibResult").textContent=fibonacci(+$("fibInput").value).join(", ")}catch(e){$("fibResult").textContent=e.message}};
+$("factBtn").onclick=()=>{try{$("factResult").textContent=$("factInput").value+"! = "+factorial(+$("factInput").value)}catch(e){$("factResult").textContent=e.message}};
+$("dijkstraBtn").onclick=()=>{let g={A:{B:4,C:2},B:{A:4,C:1,D:5},C:{A:2,B:1,D:8,E:10},D:{B:5,C:8,E:2},E:{C:10,D:2}},dist={A:0,B:Infinity,C:Infinity,D:Infinity,E:Infinity},prev={},visited=new Set();while(visited.size<5){let u=Object.keys(dist).filter(x=>!visited.has(x)).sort((a,b)=>dist[a]-dist[b])[0];if(!u||dist[u]===Infinity)break;visited.add(u);for(let v in g[u])if(dist[u]+g[u][v]<dist[v]){dist[v]=dist[u]+g[u][v];prev[v]=u}}$("dijkstraResult").textContent=Object.entries(dist).map(([k,v])=>`${k}: ${v} (A-аас)`).join("\n")+"\nЖишээ зам A → C → B → D → E. Dijkstra: non-negative жинтэй граф."};
+function ds(){$("dsResult").textContent="Stack (LIFO): ["+stack.join(", ")+"]\nQueue (FIFO): ["+queue.join(", ")+"]"}
+$("pushBtn").onclick=()=>{let v=$("dsInput").value.trim();if(v){stack.push(v);$("dsInput").value=""}ds()};
+$("popBtn").onclick=()=>{let v=stack.pop();$("dsResult").textContent="Гаргасан утга: "+(v??"Stack хоосон")+"\nStack (LIFO): ["+stack.join(", ")+"]\nQueue (FIFO): ["+queue.join(", ")+"]"};
+$("enqueueBtn").onclick=()=>{let v=$("dsInput").value.trim();if(v){queue.push(v);$("dsInput").value=""}ds()};
+$("dequeueBtn").onclick=()=>{let v=queue.shift();$("dsResult").textContent="Гаргасан утга: "+(v??"Queue хоосон")+"\nStack (LIFO): ["+stack.join(", ")+"]\nQueue (FIFO): ["+queue.join(", ")+"]"};
+
+const questions=[["Алгоритм гэж юу вэ?",["Программын хэл","Бодлого шийдэх төгсгөлөг алхмууд","Компьютерийн төхөөрөмж","Өгөгдлийн сан"],1],["Binary search ямар массив дээр ажиллах вэ?",["Ямар ч массив","Зөвхөн хоосон массив","Эрэмбэлэгдсэн массив","Зөвхөн текст"],2],["Stack ямар зарчимтай вэ?",["FIFO","LIFO","Random","Sorted"],1],["Queue ямар зарчимтай вэ?",["LIFO","FIFO","Binary","Recursive"],1],["O(n) ямар өсөлтийг илэрхийлэх вэ?",["Тогтмол","Шугаман","Квадрат","Логарифм"],1],["Рекурс функцэд юу зайлшгүй хэрэгтэй вэ?",["Base case","CSS","Database","Internet"],0],["Bubble sort юу хийдэг вэ?",["Хөрш элементүүдийг харьцуулна","Граф зурна","Файл устгана","Дуу тоглуулна"],0],["Fibonacci-ийн эхний хоёр утга аль вэ?",["1, 1","0, 1","2, 3","1, 2"],1],["Dijkstra юуг олдог вэ?",["Хамгийн урт үг","Хамгийн богино зам","Дундаж утга","Хамгийн их файл"],1],["Levenshtein юуг хэмждэг вэ?",["Зайны урт","Үг хоорондын засварын зай","Интернет хурд","CPU температур"],1]];
+function drawQuiz(){let q=questions[quizIndex];$("quizProgress").textContent=`Асуулт ${quizIndex+1}/10 · Одоогийн оноо ${quizScore}`;$("nextQuiz").textContent=quizIndex===9?"Тест дуусгах":"Дараагийн асуулт";$("quizArea").innerHTML="<h3>"+(quizIndex+1)+". "+q[0]+"</h3>";q[1].forEach((v,i)=>{let b=document.createElement("button");b.className="quiz-option";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>{if(quizAnswered)return;quizAnswered=true;if(i===q[2]){quizScore++;b.classList.add("correct");$("quizResult").textContent="Зөв хариуллаа! 🎉"}else{b.classList.add("wrong");$("quizArea").querySelectorAll("button")[q[2]].classList.add("correct");$("quizResult").textContent="Зөв хариулт: "+q[1][q[2]]} $("quizProgress").textContent=`Асуулт ${quizIndex+1}/10 · Одоогийн оноо ${quizScore}`};$("quizArea").append(b)})}
+function restartQuiz(){quizIndex=0;quizScore=0;quizAnswered=false;$("quizResult").textContent="Амжилт хүсье!";drawQuiz()}$("nextQuiz").onclick=()=>{if(!quizAnswered){$("quizResult").textContent="Эхлээд хариултаа сонгоно уу.";return}if(quizIndex<9){quizIndex++;quizAnswered=false;$("quizResult").textContent="";drawQuiz()}else{stats.bestQuiz=Math.max(stats.bestQuiz,quizScore);save();$("quizResult").textContent=`Тест дууслаа! Таны оноо: ${quizScore}/10`;$("nextQuiz").disabled=true}};$("restartQuiz").onclick=()=>{$("nextQuiz").disabled=false;restartQuiz()};restartQuiz();
+$("saveSettings").onclick=()=>{store.set("bot_endpoint",$("apiEndpoint").value.trim());store.set("bot_model",$("apiModel").value.trim());$("apiStatus").textContent=$("apiEndpoint").value.trim()?"Endpoint хадгалагдлаа. Сервер дараах JSON-ийг хүлээн авч, {reply:\"...\"} буцаах шаардлагатай.":"Локал горим идэвхтэй."};
+$("testApi").onclick=async()=>{let ep=$("apiEndpoint").value.trim();if(!ep){$("apiStatus").textContent="Эхлээд endpoint оруулна уу.";return}try{let r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Сайн уу? Холболтын тест.",messages:[],language:"mn"})});let d=await r.json();$("apiStatus").textContent=r.ok?"Холболт амжилттай. Серверийн хариу: "+JSON.stringify(d):"HTTP алдаа: "+r.status}catch(e){$("apiStatus").textContent="Холболт амжилтгүй: "+e.message+" (CORS эсвэл серверийн тохиргоог шалгана уу.)"}};
+$("micBtn").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Энэ браузер дуу таних боломжгүй. Chrome ашиглаж үзнэ үү.");return}let rec=new SR();rec.lang="mn-MN";rec.onresult=e=>{$("input").value=e.results[0][0].transcript};rec.onerror=e=>alert("Дуу таних алдаа: "+e.error);rec.start()};
+$("speakBtn").onclick=()=>{if(!lastAnswer){alert("Унших хариулт алга.");return}if(!("speechSynthesis"in window)){alert("Энэ браузер текст унших боломжгүй.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(lastAnswer);u.lang="mn-MN";speechSynthesis.speak(u)};
+$("apiEndpoint").value=store.get("bot_endpoint","");$("apiModel").value=store.get("bot_model","");render();renderHistory();renderStats();
+</script>
+</body>
+</html>
